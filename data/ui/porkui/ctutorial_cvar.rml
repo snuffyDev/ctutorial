@@ -1,0 +1,52 @@
+<rml>
+<head>
+	<script>
+		void onCustomShow( Element @body, Event @evt )
+		{
+			// Step 1: meop wraps our params as param1.
+			const Dictionary @dict = body.ownerDocument.URL.getParameters();
+			if ( dict.empty() )
+			{
+				window.close();
+				return;
+			}
+
+			String @params;
+			dict.get( "param1", @params );
+			if ( @params == null )
+			{
+				window.close();
+				return;
+			}
+
+			// Step 2: re-parse the inner query string to get the cvar name.
+			URL newURL = URL( "?" + params );
+			@dict = newURL.getParameters();
+
+			String @cvarName;
+			dict.get( "cvar", @cvarName );
+			if ( @cvarName == null )
+			{
+				window.close();
+				return;
+			}
+
+			// Read the cvar's current value and toggle it, preserving type.
+			// Marshalling:  "0" <-> "1"  and  "false" <-> "true"
+			Cvar trig( cvarName, "0", CVAR_ARCHIVE | CVAR_USERINFO );
+			String current = trig.string;
+
+			if ( current == "0" || current == "false" )
+				trig.set( current == "false" ? "true" : "1" );
+			else if ( current == "1" || current == "true" )
+				trig.set( current == "true" ? "false" : "0" );
+			else
+				trig.set( "1" ); // unknown value — default to on
+
+			window.close();
+		}
+	</script>
+</head>
+<body onshow="$onCustomShow">
+</body>
+</rml>
